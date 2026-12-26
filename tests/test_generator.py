@@ -78,6 +78,16 @@ class CaseFiles(unittest.TestCase):
         cases = [self.valid, dict(self.valid, logs=["a'b\n"], events=["Transfer"])]
         compile(vectors.test_module(self.nef, cases, self.out), str(self.out), "exec")
 
+    def test_log_delivery_barrier_is_opt_in(self):
+        events = vectors.test_module(self.nef, [dict(self.valid, events=[])], self.out)
+        self.assertNotIn("NeoRpcClient", events)
+        cases = [dict(self.valid, logs=[]), dict(self.valid, logs=["ok"])]
+        logs = vectors.test_module(self.nef, cases, self.out)
+        self.assertEqual(logs.count("async def _read_logs("), 1)
+        self.assertEqual(logs.count("await asyncio.wait_for(self._read_logs(), timeout=3)"), 2)
+        self.assertIn("return [item.msg for item in self.runtime_logs[:-1]]", logs)
+        compile(logs, str(self.out), "exec")
+
     def test_bad_values_fail_before_writing(self):
         for edit in ({"expect": True}, {"args": ["1"]}, {"args": [False]}, {"args": []},
                      {"args": [2**255]}, {"args": [1.1]}, {"events": [2]}, {"method": "_deploy"},

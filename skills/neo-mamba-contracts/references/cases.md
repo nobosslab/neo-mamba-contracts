@@ -12,6 +12,8 @@ Pass a JSON array with one object per independent call. All cases share one fres
 - `args` is an array, even for zero arguments. `expect` is required. `name` gives the test a readable suffix.
 - `logs` compares the ordered list of runtime log strings. `events` compares the ordered list of notification names. Omit a field to leave it unchecked. An empty array requires no events or logs of that kind.
 
+The SDK reads runtime logs on a separate thread. A successful RPC can return before the last line arrives. Cases with `logs` send a separate local, read-only `System.Runtime.Log` marker. They wait up to three seconds for that marker and compare only earlier messages, including when the expected list is empty. The marker does not call the target contract. Event assertions use the RPC response directly.
+
 | ABI type | JSON representation |
 | --- | --- |
 | Boolean, Integer, String | Matching JSON type. Integers must fit in a signed 256-bit value. Use base units. |

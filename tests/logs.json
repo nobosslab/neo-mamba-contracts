@@ -1,5 +1,6 @@
 [
   {"method":"print_str", "args":["hello"], "expect":null, "logs":["hello"]},
   {"method":"print_bytes", "args":["0x4869"], "expect":null, "logs":["Hi"]},
-  {"method":"print_list", "args":[[1,2,3]], "expect":null, "logs":["[1,2,3]"]}
+  {"method":"print_list", "args":[[1,2,3]], "expect":null, "logs":["[1,2,3]"]},
+  {"name":"empty_list", "method":"print_list", "args":[[]], "expect":null, "logs":[]}
 ]

@@ -75,13 +75,13 @@ def test_module(nef: Path, cases: list, dest: Path) -> str:
                 "        )",
                 f"        self.assertEqual(value, {expect})",
             ]
-            for name, expr in (("logs", "x.msg for x in self.runtime_logs"),
-                               ("events", "x.event_name for x in notifications")):
+            for name, expr in (("logs", "await asyncio.wait_for(self._read_logs(), timeout=3)"),
+                               ("events", "[x.event_name for x in notifications]")):
                 if name in case:
                     strings = case[name]
                     require(isinstance(strings, list) and all(type(x) is str for x in strings),
                             f"{name} must be a list of strings")
-                    tests.append(f"        self.assertEqual([{expr}], {ascii(strings)})")
+                    tests.append(f"        self.assertEqual({expr}, {ascii(strings)})")
         except ValueError as exc:
             raise ValueError(f"case {i}: {exc}") from exc
     lines = [
@@ -90,6 +90,9 @@ def test_module(nef: Path, cases: list, dest: Path) -> str:
         "from pathlib import Path",
         "",
     ]
+    log_checks = any("logs" in case for case in cases)
+    if log_checks:
+        lines += ["from uuid import uuid4", "from neo3 import vm", "from neo3.api.noderpc import NeoRpcClient"]
     if any("types.UInt" in s for s in tests):
         lines.append("from neo3.core import types")
     lines += [
@@ -106,4 +109,21 @@ def test_module(nef: Path, cases: list, dest: Path) -> str:
         f"        path = Path(__file__).resolve().parent / {ascii(relative)}",
         "        cls.contract_hash, _ = asyncio.run(cls.deploy(str(path), account))",
     ]
+    if log_checks:
+        lines += [
+            "",
+            "    async def _read_logs(self):",
+            "        # RPC completion and stdout delivery are independent. Send one",
+            "        # read-only marker and wait until the SDK sees that line.",
+            '        marker = "end-of-call-" + uuid4().hex',
+            "        script = vm.ScriptBuilder()",
+            "        script.emit_push(marker)",
+            "        script.emit_syscall(vm.Syscalls.SYSTEM_RUNTIME_LOG)",
+            "        async with NeoRpcClient(self.node.facade.rpc_host) as rpc:",
+            "            response = await rpc.invoke_script(script.to_array())",
+            '        self.assertEqual(response.state, "HALT")',
+            "        while not self.runtime_logs or self.runtime_logs[-1].msg != marker:",
+            "            await asyncio.sleep(0.001)",
+            "        return [item.msg for item in self.runtime_logs[:-1]]",
+        ]
     return "\n".join(lines + tests) + "\n"

@@ -52,6 +52,8 @@ PYTHONPATH="$SDK" python3 -m unittest -v test_increment
 
 Generated tests use `neo3.sctesting.SmartContractTestCase`. The in-memory NeoGo node deploys the fixture with its bundled test committee. Calls run without signers and leave no changes behind. Run reviewed binaries in an isolated environment with local loopback and no real wallet access. The generator does not run the binaries. A manifest alone cannot establish the expected result or supply deployable code.
 
+When a case specifies `logs`, the generated test waits for the SDK's background log reader. A separate local `invokescript` emits one read-only marker after the call. Only messages before that marker count. This also handles an expected empty log. Regenerate older tests to pick up this behavior.
+
 ## Reproduce the checks
 
 **Check for the module, not only the version.** The PyPI wheel 3.3.0 supports wrapper generation and use. It lacks `neo3.sctesting`. The [tested source revision](https://github.com/CityOfZion/neo-mamba/tree/e91f6666415c5a299ca3286af71d0bd15190cf19) also reports 3.3.0 and includes it.
