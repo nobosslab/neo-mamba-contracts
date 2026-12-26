@@ -1,0 +1,4 @@
+interface:
+  display_name: "Neo Mamba Contracts"
+  short_description: "Generate Neo N3 wrappers and local contract tests"
+  default_prompt: "Use $neo-mamba-contracts to generate a Python wrapper and local neo3.sctesting tests from my Neo N3 manifest."

@@ -1,0 +1,5 @@
+[
+  {"name":"zero", "method":"add", "args":[0], "expect":1, "events":[]},
+  {"name":"negative", "method":"add", "args":[-2], "expect":-1},
+  {"name":"large", "method":"add", "args":[9007199254740993], "expect":9007199254740994}
+]

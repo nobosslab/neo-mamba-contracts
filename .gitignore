@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+sdk/
+/counter.py
+/neo_token.py
+/token.manifest.json
+/test_increment.py

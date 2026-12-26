@@ -1,0 +1,17 @@
+{
+  "name": "Counter",
+  "groups": [],
+  "features": {},
+  "supportedstandards": [],
+  "abi": {
+    "methods": [
+      {"name":"countItems","parameters":[],"returntype":"Integer","offset":0,"safe":true},
+      {"name":"countItems","parameters":[{"name":"from","type":"Hash160"}],"returntype":"Integer","offset":7,"safe":true},
+      {"name":"label","parameters":[{"name":"item","type":"Integer"}],"returntype":"String","offset":14,"safe":true}
+    ],
+    "events": []
+  },
+  "permissions": [],
+  "trusts": [],
+  "extra": null
+}
